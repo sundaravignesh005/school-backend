@@ -1,0 +1,175 @@
+### Test Combined Student-Parent Registration System
+### Use this file with REST Client extension in VS Code or Postman
+
+# Variables
+@baseUrl = http://localhost:3000/api/v1
+@adminToken = YOUR_ADMIN_TOKEN_HERE
+@studentParentToken = YOUR_STUDENT_PARENT_TOKEN_HERE
+
+###############################################
+# 1. ADMIN LOGIN (Get Admin Token First)
+###############################################
+
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@school.com",
+  "password": "admin123"
+}
+
+###############################################
+# 2. CREATE STUDENT WITH PARENT ACCOUNT
+###############################################
+
+POST {{baseUrl}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "dateOfBirth": "2010-05-15",
+  "gender": "Male",
+  "bloodGroup": "O+",
+  "classId": "PUT_CLASS_ID_HERE",
+  "sectionId": "PUT_SECTION_ID_HERE",
+  "addressLine1": "123 Main Street",
+  "addressLine2": "Apt 4B",
+  "city": "Mumbai",
+  "state": "Maharashtra",
+  "pincode": "400001",
+  "phone": "9876543210",
+  "email": "john.smith@student.school.com",
+  
+  "parentFirstName": "Robert",
+  "parentLastName": "Smith",
+  "parentEmail": "robert.smith@example.com",
+  "parentPhone": "9876543211",
+  "parentRelationship": "Father",
+  "parentOccupation": "Engineer"
+}
+
+###############################################
+# 3. PARENT LOGIN (Use credentials from email)
+###############################################
+
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "robert.smith@example.com",
+  "password": "TEMPORARY_PASSWORD_FROM_EMAIL"
+}
+
+###############################################
+# 4. CHANGE PASSWORD (First Login Required)
+###############################################
+
+POST {{baseUrl}}/auth/change-password
+Authorization: Bearer {{studentParentToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "TEMPORARY_PASSWORD_FROM_EMAIL",
+  "newPassword": "NewSecurePassword123!"
+}
+
+###############################################
+# 5. GET PORTAL DASHBOARD
+###############################################
+
+GET {{baseUrl}}/portal/dashboard
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 6. GET STUDENT PROFILE
+###############################################
+
+GET {{baseUrl}}/portal/profile
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 7. GET ATTENDANCE (Current Month)
+###############################################
+
+GET {{baseUrl}}/portal/attendance
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 8. GET ATTENDANCE (Specific Month)
+###############################################
+
+GET {{baseUrl}}/portal/attendance?month=1&year=2024
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 9. GET EXAMINATION MARKS
+###############################################
+
+GET {{baseUrl}}/portal/marks
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 10. GET HOMEWORK
+###############################################
+
+GET {{baseUrl}}/portal/homework
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 11. GET SCHOOL NOTICES
+###############################################
+
+GET {{baseUrl}}/portal/notices
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 12. GET TIMETABLE
+###############################################
+
+GET {{baseUrl}}/portal/timetable
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 13. RESEND CREDENTIALS (Admin Only)
+###############################################
+
+POST {{baseUrl}}/students/STUDENT_ID_HERE/resend-credentials
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# 14. GET ALL STUDENTS (Admin)
+###############################################
+
+GET {{baseUrl}}/students
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# 15. TEST: Try to access another student's data (Should FAIL)
+###############################################
+
+GET {{baseUrl}}/students/OTHER_STUDENT_ID_HERE
+Authorization: Bearer {{studentParentToken}}
+
+###############################################
+# 16. TEST: Try to update student (Should FAIL)
+###############################################
+
+PUT {{baseUrl}}/students/STUDENT_ID_HERE
+Authorization: Bearer {{studentParentToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Hacked"
+}
+
+###############################################
+# NOTES:
+# - Replace YOUR_ADMIN_TOKEN_HERE with actual admin JWT token
+# - Replace PUT_CLASS_ID_HERE with actual class MongoDB ObjectId
+# - Replace PUT_SECTION_ID_HERE with actual section MongoDB ObjectId
+# - Check your email for temporary password after student creation
+# - Student-Parent users should NOT be able to modify any data
+# - Student-Parent users can ONLY view their own student's data
+###############################################
