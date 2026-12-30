@@ -50,6 +50,14 @@ app.use(`${apiPrefix}/notifications`, require('./src/modules/notifications/notif
 app.use(`${apiPrefix}/portal`, require('./src/modules/portal/portal.routes'));
 
 // Health Check
+app.get('/', (req, res) => {
+  res.json({
+    status: 'OK',
+    message: 'School ERP API is running',
+    health: '/health'
+  });
+});
+
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'OK', 
